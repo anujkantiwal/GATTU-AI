@@ -6,7 +6,7 @@ app.use(cors());
 app.use(express.json());
 
 app.get("/", (req, res) => {
-  res.send("GATTU AI Backend is running!");
+  res.send("GATTU AI is running!");
 });
 
 app.post("/chat", async (req, res) => {
@@ -20,7 +20,7 @@ app.post("/chat", async (req, res) => {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          model: "openai/gpt-4o-mini",
+          model: "openrouter/free",
           messages: req.body.messages || [
             { role: "user", content: req.body.message || "Hello" }
           ]
@@ -29,9 +29,19 @@ app.post("/chat", async (req, res) => {
     );
 
     const data = await response.json();
+
+    if (!response.ok) {
+      return res.status(response.status).json({
+        error: data.error?.message || "OpenRouter API error"
+      });
+    }
+
     res.json(data);
+
   } catch (error) {
-    res.status(500).json({ error: "AI connection failed" });
+    res.status(500).json({
+      error: error.message || "AI connection failed"
+    });
   }
 });
 
